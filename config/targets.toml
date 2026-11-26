@@ -1,0 +1,23 @@
+[[services]]
+name = "GitHub API"
+url = "https://api.github.com"
+interval_sec = 10
+timeout_sec = 3
+expected_status = 200
+slow_threshold_ms = 400
+
+[[services]]
+name = "Google"
+url = "https://google.com"
+interval_sec = 10
+timeout_sec = 3
+expected_status = 200
+slow_threshold_ms = 400
+
+[[services]]
+name = "Youtube"
+url = "https://youtube.com"
+interval_sec = 10
+timeout_sec = 3
+expected_status = 200
+slow_threshold_ms = 400
