@@ -1,8 +1,11 @@
+import asyncio
 import tomllib
+import aiohttp
+from core.checker import HealthChecker
 from core.models import TargetService, CheckResult
 from core.exceptions import InvalidTargetConfigError
 import datetime
-
+from core.decorators import async_retry
 
 with open('config/targets.toml', 'rb') as f:
     services = []
@@ -51,3 +54,26 @@ try:
         slow_threshold_ms = 500)
 except InvalidTargetConfigError as e:
     print(e)
+
+async def main():
+    async with aiohttp.ClientSession() as session:
+        test = TargetService(name="Google",
+                      url="https://google.cogfdm",
+                      interval_sec=10,
+                      timeout_sec=3,
+                      expected_status=200,
+                      slow_threshold_ms=400)
+        test_object = HealthChecker(session)
+        await test_object.check(test)
+        calls = 0
+        @async_retry()
+        async def test():
+            nonlocal calls
+            if calls < 2:
+                calls += 1
+                raise asyncio.TimeoutError()
+            return 200
+        await test()
+
+
+asyncio.run(main())
